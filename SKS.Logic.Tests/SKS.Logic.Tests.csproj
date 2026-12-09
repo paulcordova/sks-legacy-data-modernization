@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>SKS.Logic.Tests</AssemblyName>
+    <RootNamespace>SKS.Logic.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="4.5.2" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.5.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SKS.Logic\SKS.Logic.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('..\data\Orders.db')">
+    <Content Include="..\data\Orders.db" Link="Orders.db" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

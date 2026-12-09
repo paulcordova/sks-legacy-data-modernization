@@ -1,0 +1,11 @@
+﻿bin/
+obj/
+dist/
+packages/
+*.user
+*.suo
+*.log
+.vs/
+data/Orders.db
+
+NuGet.local.config

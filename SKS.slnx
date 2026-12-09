@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="SKS.Data/SKS.Data.csproj" />
+  <Project Path="SKS.Logic.Tests/SKS.Logic.Tests.csproj" />
+  <Project Path="SKS.Logic/SKS.Logic.csproj" />
+</Solution>

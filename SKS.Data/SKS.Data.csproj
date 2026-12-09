@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net48;net10.0</TargetFrameworks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>BusinessObjects</RootNamespace>
+    <AssemblyName>SKS.Data</AssemblyName>
+    <!-- Codigo generado por Studio: warnings historicos no bloquean el piloto -->
+    <NoWarn>$(NoWarn);CS0618;CS1591;CS0108;CS0169</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Globs: lo que Studio regenere entra al build sin tocar el csproj -->
+    <Compile Include="Generated\**\*.cs" />
+    <Compile Include="Custom\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="EntitySpaces.ORM.SQLite.NET" Version="2026.11.0" />
+  </ItemGroup>
+
+</Project>
