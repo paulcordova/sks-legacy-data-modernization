@@ -1,30 +1,89 @@
-﻿# sks-modernization-showcase
+# SKS Pilot — Legacy Data Modernization with EntitySpaces
 
-A legacy .NET application was migrated with a **commercial VB6-to-.NET translation tool**. The translation
-produced code that compiles and runs, but the business rule stayed glued to data access — and one write
-silently stopped working.
+**[English](README.md) · [Español](README.es.md)**
 
-This repository shows the step after translation: **extracting one business rule into a testable layer,
-with evidence that the behaviour is preserved**, and proving that the extracted layer survives
-regeneration of the generated data layer.
+A working demonstration of moving **business logic out of a legacy WinForms application on .NET Framework
+and into .NET 10**, with tests that prove the behaviour is preserved — without rewriting the application
+and without changing the database.
+
+The application used here is a POS/inventory sample that was translated from VB6 to C#/.NET Framework by a
+commercial migration tool. The translation compiles and runs. The business logic, however, stayed glued to
+data access — and one write silently stopped working. This repository shows the step after translation.
 
 ---
 
-## What this repository demonstrates
+## Why this pilot exists
 
-1. **A real defect introduced by translation.** The stock adjustment updates the movement and the audit
-   log, but never updates the product stock: the `WHERE` clause compares against a literal string.
-2. **The rule extracted** from a form into an entity (`Stocks.Ajuste.cs`), with the calculation and its
-   invariants where they belong.
-3. **A use case that orchestrates** four writes in one explicit transaction (`ApplyStockAdjustment`),
-   behind a data boundary (`IStockStore`) that hides the ORM.
-4. **Tests that leave no trace**: unit tests with a fake store, integration tests against the real database
-   inside an ambient transaction that is rolled back.
-5. **Regeneration proof**: the generated layer can be rebuilt and the custom layer stays intact.
+Most modernization projects stop when the code compiles on a newer framework. The hard part starts there:
 
-## The defect
+- the rule that decides *what to charge* is still inside a form, next to a `SqlCommand`;
+- changing it requires touching the UI, and no one can test it;
+- a translation defect can sit in production for years because nothing compares behaviour.
 
-In the translated code (`Upgraded/frmAdjustStockManual.cs`, line 125 of the original sample):
+This pilot answers a narrower, verifiable question: **can the logic of one legacy rule be moved to .NET 10,
+behind tests, while the legacy database and the legacy behaviour remain the reference?**
+
+The answer here is yes, and the evidence is in the test suite.
+
+## What we did — and what is repeatable
+
+1. **Generated the data layer from the legacy schema.** EntitySpaces Studio reads the existing SQLite
+   database and generates typed entities deterministically: no schema migration, no code-first model, no
+   hand-written mapping.
+2. **Mapped the logic with an AI-agent skill.** The skill inventories data access and business rules,
+   classifies each site and estimates risk, then produces a contract before any code is written.
+3. **Extracted the rule to .NET 10.** The calculation moved into a custom partial class of the generated
+   entity; a use case orchestrates the writes; a data boundary hides the ORM.
+4. **Proved parity with tests.** Unit tests with a fake store, integration tests against the real database
+   inside a transaction that is rolled back, and a check that the custom layer survives regeneration.
+
+That sequence is the product, not the code: generate, map, extract, prove.
+
+## Why EntitySpaces is the key piece
+
+| Property | What it means for a legacy project |
+|---|---|
+| **Deterministic generation from the database** | The legacy schema stays the source of truth. Nothing is renamed, nothing is migrated |
+| **Typed entities instead of loose SQL** | Rules can live next to their data, in a partial class that is not overwritten |
+| **Stored procedures and legacy types** | The provider works against the schema as it is, including the awkward parts |
+| **.NET 10** | The extracted layer runs on the current platform while the legacy app keeps running |
+| **BSD license** | No runtime lock-in; the generated code belongs to the project |
+
+## Why an AI agent and a skill
+
+Deciding *which* lines are a business rule is judgment, and judgment is not automatable. What a skill
+provides is **repeatability**: the same inventory, the same classification, the same acceptance criteria,
+the same request for a human decision at four gates. The agent reads the legacy code; the skill keeps it
+honest; the tests decide whether it is right.
+
+## Evidence
+
+### The data layer is generated, not written
+
+![EntitySpaces Studio generating the data layer](images/01-studio-generated-classes.jpg)
+*Studio generated 18 entities from the existing SQLite schema.*
+
+![Tables selected for generation](images/02-studio-tables.jpg)
+*Tables come from the legacy database; there is no code-first model to maintain.*
+
+### The rule lives in a custom class
+
+![The extracted stock rule in Visual Studio](images/04-vs-stock-logic.jpg)
+*The calculation and its invariants live in `Stocks.Ajuste.cs`; the generated stub is never edited.*
+
+### The tests prove it
+
+![Unit tests in Visual Studio](images/05-vs-unit-tests.jpg)
+*18 tests: unit tests with a fake store, integration tests against the real database, a rollback test and
+the regeneration check.*
+
+```text
+Passed!  - Failed: 0, Passed: 18, Skipped: 0, Duration: 346 ms
+```
+
+### The defect that started it
+
+In the translated code (`Upgraded/frmAdjustStockManual.cs`, line 125):
 
 ```csharp
 modConnection.ExecuteSql($"Update Products Set UnitsInStock = UnitsInStock + {deltaStock.ToString()}" +
@@ -32,9 +91,12 @@ modConnection.ExecuteSql($"Update Products Set UnitsInStock = UnitsInStock + {de
 ```
 
 The second line is an interpolated string **without braces**: the `WHERE` compares against the literal
-`& currentIdProduct &`. The effect: `Products.UnitsInStock` is never updated, while the UI reports
-"Data modified successfully". The original VB6 concatenated the value correctly, so this is a translation
-defect, not a business one.
+`& currentIdProduct &`. `Products.UnitsInStock` is never updated, while the UI reports
+"Data modified successfully". The original VB6 concatenated the value correctly, so this is a **translation
+defect**, not a business one — and it is exactly the kind of thing nothing catches without parity tests.
+
+![The stock table](images/06-stock-table.jpg)
+*The table the rule updates: 18 tests run against it and leave it untouched.*
 
 ## Before and after
 
@@ -42,11 +104,11 @@ defect, not a business one.
 |---|---|---|
 | Where the rule lives | Inside the form, next to the SQL | `Stocks.Ajuste.cs` (entity) |
 | Transaction | None: four independent statements | `esTransactionScope` around the use case |
-| Testability | Requires the application and a database | Unit tests in milliseconds, integration tests with rollback |
-| Error surface | Silent partial writes | All-or-nothing; the failure is visible |
+| Testability | Requires the app and a database | Unit tests in milliseconds; integration tests with rollback |
+| Error surface | Silent partial writes | All-or-nothing; failure is visible |
 | Regeneration | Manual edits inside generated code | Custom layer untouched by regeneration |
 
-## Design
+## Architecture
 
 ```
         ApplyStockAdjustment            use case: orchestrates, does not compute
@@ -65,8 +127,8 @@ Rules applied:
 - **The use case only orders calls** and owns the transaction boundary.
 - **The adapter contains no business rules.**
 - **The stock is loaded inside the transaction**, shrinking the read-modify-write window. Real concurrency
-  protection still depends on the target database (row locking or rowversion); SQLite serializes writers
-  but does not lock readers.
+  protection depends on the target database (row locking or rowversion); SQLite serializes writers but does
+  not lock readers.
 
 ## Layout
 
@@ -77,11 +139,12 @@ SKS.Data/            data layer
 SKS.Logic/           use case + data boundary + EntitySpaces adapter
 SKS.Logic.Tests/     unit and integration tests
 SKS.Regeneration/    checks that Custom\ survives a regeneration
+images/              screenshots used in this document
 data/                where Orders.db goes (not committed: third-party sample)
 ```
 
-> `SKS.Data/sks-sample-ES.esprj` is the generator project, included for reference. Its connection path
-> points to the original workspace and must be adjusted before regenerating.
+![The .NET 10 solution](images/03-vs-solution.jpg)
+*The solution: data layer, use case, tests. The legacy application is not modified.*
 
 ## Run it
 
@@ -98,16 +161,16 @@ pwsh SKS.Regeneration/check-regeneration.ps1 -Baseline   # snapshot of Custom\
 pwsh SKS.Regeneration/check-regeneration.ps1             # exit 0 = Custom\ untouched
 ```
 
-The test suite uses a real SQLite database. Writes run inside an ambient scope and are rolled back, so the
+The suite uses a real SQLite database. Writes run inside an ambient scope and are rolled back, so the
 database is never modified. If `Orders.db` is missing, the suite is skipped with an explicit message.
 
 ## What this is not
 
-- **Not the migration kit.** The rules, templates and portable package live elsewhere; this repo shows the
-  result, not the method.
-- **Not the original application.** No third-party source code is vendored here; the sample is referenced
-  by link and obtained separately.
-- **Not a product.** It is a demonstration of one extraction, end to end.
+- **Not the migration method.** The rules, templates and portable package live elsewhere; this repository
+  shows the result of applying them.
+- **Not the original application.** No third-party source code is vendored; the sample is referenced by link
+  and obtained separately.
+- **Not a product.** It is one extraction, end to end, with evidence.
 
 ## Original project
 
