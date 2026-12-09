@@ -14,7 +14,8 @@ data access — and one write silently stopped working. This repository shows th
 
 ## Why this pilot exists
 
-Most modernization projects stop when the code compiles on a newer framework. The hard part starts there:
+Most modernization projects begin by deciding which UI technology will replace the old one, and finish when
+the code compiles on a newer framework. The hard part begins there:
 
 - the rule that decides *what to charge* is still inside a form, next to a `SqlCommand`;
 - changing it requires touching the UI, and no one can test it;
@@ -30,12 +31,14 @@ The answer here is yes, and the evidence is in the test suite.
 1. **Generated the data layer from the legacy schema.** EntitySpaces Studio reads the existing SQLite
    database and generates typed entities deterministically: no schema migration, no code-first model, no
    hand-written mapping.
-2. **Mapped the logic with an AI-agent skill.** The skill inventories data access and business rules,
-   classifies each site and estimates risk, then produces a contract before any code is written.
+2. **Mapped the logic with an AI-agent skill.** The skills exist to **migrate rules**, not to replace the
+   data layer: the agent inventories and classifies the logic, while the data access rests on the classes
+   EntitySpaces generates. The output is a contract, written before any code.
 3. **Extracted the rule to .NET 10.** The calculation moved into a custom partial class of the generated
-   entity; a use case orchestrates the writes; a data boundary hides the ORM.
-4. **Proved parity with tests.** Unit tests with a fake store, integration tests against the real database
-   inside a transaction that is rolled back, and a check that the custom layer survives regeneration.
+   entity; a use case orchestrates the writes; a data boundary hides the ORM. This lets the rules moved out
+   of the legacy be handled in a **controlled, incremental** way, module by module.
+4. **Proved it with tests.** Small tests with a fake store, tests against the real database that are rolled
+   back, and a check that the custom layer survives regeneration.
 
 That sequence is the product, not the code: generate, map, extract, prove.
 
@@ -53,8 +56,8 @@ That sequence is the product, not the code: generate, map, extract, prove.
 
 Deciding *which* lines are a business rule is judgment, and judgment is not automatable. What a skill
 provides is **repeatability**: the same inventory, the same classification, the same acceptance criteria,
-the same request for a human decision at four gates. The agent reads the legacy code; the skill keeps it
-honest; the tests decide whether it is right.
+the same human decision at four gates. The agent reads the legacy code; the skill keeps it honest; the tests
+decide whether it is right.
 
 ## Evidence
 
@@ -83,6 +86,7 @@ Passed!  - Failed: 0, Passed: 18, Skipped: 0, Duration: 346 ms
 
 ### The defect that started it
 
+The defect below comes from the **VB6 → WinForms translation step**, not from the original business logic.
 In the translated code (`Upgraded/frmAdjustStockManual.cs`, line 125):
 
 ```csharp
@@ -92,8 +96,8 @@ modConnection.ExecuteSql($"Update Products Set UnitsInStock = UnitsInStock + {de
 
 The second line is an interpolated string **without braces**: the `WHERE` compares against the literal
 `& currentIdProduct &`. `Products.UnitsInStock` is never updated, while the UI reports
-"Data modified successfully". The original VB6 concatenated the value correctly, so this is a **translation
-defect**, not a business one — and it is exactly the kind of thing nothing catches without parity tests.
+"Data modified successfully". The original VB6 concatenated the value correctly, so this is a translation
+defect — and it is exactly the kind of thing nothing catches without parity tests.
 
 ![The stock table](images/06-stock-table.jpg)
 *The table the rule updates: 18 tests run against it and leave it untouched.*
@@ -148,6 +152,10 @@ data/                where Orders.db goes (not committed: third-party sample)
 
 ## Run it
 
+The path in the first command is **wherever you downloaded the sample database**; adjust it to your machine.
+You can use the command line or **Visual Studio 2026**: open `SKS.slnx` and run the tests from the Test
+Explorer.
+
 ```powershell
 # 1. get the sample database (see data/README.md)
 pwsh data/prepare-data.ps1 -Source "C:\path\to\Orders.db"
@@ -172,12 +180,13 @@ database is never modified. If `Orders.db` is missing, the suite is skipped with
   and obtained separately.
 - **Not a product.** It is one extraction, end to end, with evidence.
 
-## Original project
+## Original projects
 
-The sample application (VB6 source and a WinForms translation) is public:
+The sample application (VB6 source and a WinForms translation):
 <https://github.com/GAPVelocityAI/SKSWinForms>
 
-The defect above lives in the translated code; the original VB6 concatenates the value correctly.
+EntitySpaces, the data layer used here (2026.11, BSD):
+<https://github.com/paulcordova/EntitySpaces>
 
 ## License
 

@@ -8,15 +8,15 @@ reescribir la aplicación y sin tocar la base de datos.
 
 La aplicación usada es un sample de punto de venta e inventario, traducido de VB6 a C#/.NET Framework con
 una herramienta comercial. La traducción compila y corre. La lógica de negocio, en cambio, quedó pegada al
-acceso a datos — y una escritura dejó de funcionar en silencio. Este repositorio muestra el paso siguiente
-a la traducción.
+acceso a datos — y una escritura dejó de funcionar en silencio. Este repositorio muestra el paso siguiente a
+la traducción.
 
 ---
 
 ## Para qué existe este piloto
 
-La mayoría de los proyectos de modernización terminan cuando el código compila en un framework más nuevo.
-Lo difícil empieza ahí:
+La mayoría de los proyectos de modernización empiezan decidiendo qué tecnología reemplazará la interfaz de
+usuario, y terminan cuando el código compila en un framework más nuevo. Lo difícil empieza ahí:
 
 - la regla que decide *cuánto cobrar* sigue dentro de un formulario, al lado de un `SqlCommand`;
 - cambiarla obliga a tocar la interfaz, y nadie puede probarla;
@@ -32,13 +32,14 @@ Acá la respuesta es sí, y la evidencia está en la suite de tests.
 1. **Generar la capa de datos desde el esquema legacy.** EntitySpaces Studio lee la base SQLite existente y
    genera entidades tipadas de forma determinista: sin migración de esquema, sin modelo code-first, sin
    mapeo escrito a mano.
-2. **Mapear la lógica con un skill de agente IA.** El skill inventaría el acceso a datos y las reglas,
-   clasifica cada sitio y estima riesgo, y produce un contrato antes de escribir código.
+2. **Mapear la lógica con un skill de agente IA.** El objetivo de los skills es **migrar reglas**, no
+   reemplazar la capa de datos: el agente inventaría y clasifica la lógica, y el acceso a datos se apoya en
+   las clases que genera EntitySpaces. La salida es un contrato, escrito antes de tocar código.
 3. **Extraer la regla a .NET 10.** El cálculo pasó a una clase parcial custom de la entidad generada; un
-   caso de uso orquesta las escrituras; una frontera de datos esconde el ORM.
-4. **Probar la paridad.** Tests unitarios con un almacén falso, tests de integración contra la base real
-   dentro de una transacción que se revierte, y un chequeo de que la capa custom sobrevive a la
-   regeneración.
+   caso de uso orquesta las escrituras; una frontera de datos esconde el ORM. Esto permite manejar de forma
+   **controlada e incremental** las reglas que se van pasando del legacy al proyecto modernizado.
+4. **Probar que quedó igual.** Tests chicos con un almacén falso, tests contra la base real que se revierten
+   al terminar, y un chequeo de que la capa custom sobrevive a la regeneración.
 
 Esa secuencia es el producto, no el código: generar, mapear, extraer, probar.
 
@@ -86,7 +87,8 @@ Passed!  - Failed: 0, Passed: 18, Skipped: 0, Duration: 346 ms
 
 ### El defecto que lo originó
 
-En el código traducido (`Upgraded/frmAdjustStockManual.cs`, línea 125):
+Este defecto viene del **paso de VB6 a WinForms**, no de la lógica de negocio original. En el código
+traducido (`Upgraded/frmAdjustStockManual.cs`, línea 125):
 
 ```csharp
 modConnection.ExecuteSql($"Update Products Set UnitsInStock = UnitsInStock + {deltaStock.ToString()}" +
@@ -151,6 +153,10 @@ data/                donde va Orders.db (no se commitea: sample de terceros)
 
 ## Cómo correrlo
 
+La ruta del primer comando es **donde hayas descargado la base del sample**; ajustala a tu máquina. Podés
+usar la línea de comandos o **Visual Studio 2026**: abrís `SKS.slnx` y corrés los tests desde el Test
+Explorer.
+
 ```powershell
 # 1. obtener la base del sample (ver data/README.md)
 pwsh data/prepare-data.ps1 -Source "C:\ruta\a\Orders.db"
@@ -175,12 +181,13 @@ la base nunca se modifica. Si falta `Orders.db`, la suite se salta con un mensaj
   se obtiene aparte.
 - **No es un producto.** Es una extracción, de punta a punta, con evidencia.
 
-## Proyecto original
+## Proyectos originales
 
-La aplicación de muestra (fuente VB6 y una traducción a WinForms) es pública:
+La aplicación de muestra (fuente VB6 y una traducción a WinForms):
 <https://github.com/GAPVelocityAI/SKSWinForms>
 
-El defecto vive en el código traducido; el VB6 original concatena bien.
+EntitySpaces, la capa de datos usada acá (2026.11, BSD):
+<https://github.com/paulcordova/EntitySpaces>
 
 ## Licencia
 
