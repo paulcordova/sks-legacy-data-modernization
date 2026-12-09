@@ -92,8 +92,10 @@ pwsh data/prepare-data.ps1 -Source "C:\path\to\Orders.db"
 # 2. restore and test
 dotnet test SKS.Logic.Tests\SKS.Logic.Tests.csproj
 
-# 3. regeneration check (after regenerating with the generator)
-pwsh SKS.Regeneration/check-regeneration.ps1
+# 3. regeneration check
+pwsh SKS.Regeneration/check-regeneration.ps1 -Baseline   # snapshot of Custom\
+#    ... regenerate with the generator ...
+pwsh SKS.Regeneration/check-regeneration.ps1             # exit 0 = Custom\ untouched
 ```
 
 The test suite uses a real SQLite database. Writes run inside an ambient scope and are rolled back, so the
