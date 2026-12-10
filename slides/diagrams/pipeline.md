@@ -14,5 +14,5 @@ flowchart TB
     G --> H["Prove it<br/>tests + regeneration"]
   end
 
-  D -.->|"the gap"| E
+  L -.->|"the gap"| P
 ```
