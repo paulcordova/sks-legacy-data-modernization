@@ -7,7 +7,7 @@ Framework y llevarla a .NET 10**, con pruebas que demuestran que el comportamien
 reescribir la aplicación y sin tocar la base de datos.
 
 La aplicación usada es un sample de punto de venta e inventario, traducido de VB6 a C#/.NET Framework con
-una herramienta comercial. La traducción compila y corre. La lógica de negocio, en cambio, quedó pegada al
+una herramienta comercial. La traducción compila y ejecuta. La lógica de negocio, en cambio, quedó pegada al
 acceso a datos — y una escritura dejó de funcionar en silencio. Este repositorio muestra el paso siguiente a
 la traducción.
 
@@ -25,7 +25,7 @@ usuario, y terminan cuando el código compila en un framework más nuevo. Lo dif
 Este piloto responde una pregunta más acotada y verificable: **¿se puede mover la lógica de una regla legacy
 a .NET 10, detrás de pruebas, manteniendo la base y el comportamiento legacy como referencia?**
 
-Acá la respuesta es sí, y la evidencia está en la suite de tests.
+Aquí la respuesta es sí, y la evidencia está en la suite de tests.
 
 ## Qué se hizo — y qué es repetible
 
@@ -33,13 +33,15 @@ Acá la respuesta es sí, y la evidencia está en la suite de tests.
    genera entidades tipadas de forma determinista: sin migración de esquema, sin modelo code-first, sin
    mapeo escrito a mano.
 2. **Mapear la lógica con un skill de agente IA.** El objetivo de los skills es **migrar reglas**, no
-   reemplazar la capa de datos: el agente inventaría y clasifica la lógica, y el acceso a datos se apoya en
-   las clases que genera EntitySpaces. La salida es un contrato, escrito antes de tocar código.
+   reemplazar la capa de datos. El agente analiza la lógica legacy apoyándose en las clases que genera
+   EntitySpaces, de modo que **no inventa un modelo**: el modelo de datos ya existe en la base y está
+   expresado en código tipado. La salida es un contrato, escrito antes de tocar código.
 3. **Extraer la regla a .NET 10.** El cálculo pasó a una clase parcial custom de la entidad generada; un
    caso de uso orquesta las escrituras; una frontera de datos esconde el ORM. Esto permite manejar de forma
    **controlada e incremental** las reglas que se van pasando del legacy al proyecto modernizado.
-4. **Probar que quedó igual.** Tests chicos con un almacén falso, tests contra la base real que se revierten
-   al terminar, y un chequeo de que la capa custom sobrevive a la regeneración.
+4. **Probar que quedó igual.** Tests chicos que usan un **almacén falso** —una implementación en memoria de
+   la frontera de datos, sin base ni ORM— para verificar la regla en milisegundos; tests contra la base real
+   que se revierten al terminar; y un chequeo de que la capa custom sobrevive a la regeneración.
 
 Esa secuencia es el producto, no el código: generar, mapear, extraer, probar.
 
@@ -49,16 +51,20 @@ Esa secuencia es el producto, no el código: generar, mapear, extraer, probar.
 |---|---|
 | **Generación determinista desde la base** | El esquema legacy sigue siendo la fuente de verdad. No se renombra ni se migra nada |
 | **Entidades tipadas en lugar de SQL suelto** | Las reglas pueden vivir junto a sus datos, en una clase parcial que no se sobrescribe |
-| **Stored procedures y tipos legacy** | El provider trabaja contra el esquema tal como está, incluidas las partes incómodas |
+| **Stored procedures y tipos legacy** | El provider trabaja contra el esquema tal como está, incluidas las partes incómodas: tablas sin clave primaria, claves compuestas, vistas, triggers y procedimientos que devuelven conjuntos ad hoc |
 | **.NET 10** | La capa extraída corre en la plataforma actual mientras la app legacy sigue viva |
 | **Licencia BSD** | Sin lock-in de runtime; el código generado es del proyecto |
+
+![El modelo de datos legacy](images/07-database-model.jpg)
+*El modelo de datos se lee tal como está: el generador lo interpreta, no lo rediseña.*
 
 ## Por qué un agente IA y un skill
 
 Decidir *qué* líneas son una regla de negocio es criterio, y el criterio no se automatiza. Lo que aporta un
-skill es **repetibilidad**: el mismo inventario, la misma clasificación, los mismos criterios de aceptación
-y la misma decisión humana en cuatro puertas. El agente lee el código legacy; el skill lo mantiene honesto;
-los tests deciden si está bien.
+skill es **repetibilidad**: el mismo inventario, la misma clasificación y los mismos criterios de
+aceptación. Y en cuatro puntos de control hay una persona que decide: **el mapa de reglas** (G1), **el
+contrato de la capa** (G2), **la clase extraída** (G3) y **la prueba de paridad** (G4). El agente lee el
+código legacy; el skill lo mantiene honesto; los tests deciden si está bien.
 
 ## Evidencia
 
@@ -68,12 +74,13 @@ los tests deciden si está bien.
 *Studio generó 18 entidades desde el esquema SQLite existente.*
 
 ![Tablas seleccionadas para generar](images/02-studio-tables.jpg)
-*Las tablas salen de la base legacy; no hay modelo code-first que mantener.*
+*Las clases salen de las tablas de la base legacy; no hay modelo code-first ni `DbContext` que mantener:
+todo es compilado y fuertemente tipado.*
 
 ### La regla vive en una clase custom
 
 ![La regla de stock extraída en Visual Studio](images/04-vs-stock-logic.jpg)
-*El cálculo y sus invariantes viven en `Stocks.Ajuste.cs`; el stub generado nunca se edita.*
+*El cálculo y sus invariantes viven en `Stocks.Adjustment.cs`; el stub generado nunca se edita.*
 
 ### Los tests lo demuestran
 
@@ -107,7 +114,7 @@ de negocio — y es exactamente lo que nada detecta sin pruebas de paridad.
 
 | | Antes | Después |
 |---|---|---|
-| Dónde vive la regla | Dentro del formulario, junto al SQL | `Stocks.Ajuste.cs` (entidad) |
+| Dónde vive la regla | Dentro del formulario, junto al SQL | `Stocks.Adjustment.cs` (entidad) |
 | Transacción | Ninguna: cuatro sentencias independientes | `esTransactionScope` alrededor del caso de uso |
 | Testeabilidad | Requiere la app y una base | Unitarios en milisegundos; integración con rollback |
 | Superficie de error | Escrituras parciales silenciosas | Todo o nada; el fallo se ve |
@@ -122,7 +129,7 @@ de negocio — y es exactamente lo que nada detecta sin pruebas de paridad.
                 |
         EsStockStore (EntitySpaces)     adaptador: entidades generadas + esTransactionScope
                 |
-        Stocks / ManualStocks /         reglas de entidad en Custom\Stocks.Ajuste.cs
+        Stocks / ManualStocks /         reglas de entidad en Custom\Stocks.Adjustment.cs
         StockLog / Products
 ```
 
@@ -140,7 +147,7 @@ Reglas aplicadas:
 ```
 SKS.Data/            capa de datos
   Generated/         entidades producidas por el generador (18 tablas)
-  Custom/            clases parciales custom (la regla vive en Stocks.Ajuste.cs)
+  Custom/            clases parciales custom (la regla vive en Stocks.Adjustment.cs)
 SKS.Logic/           caso de uso + frontera de datos + adaptador EntitySpaces
 SKS.Logic.Tests/     tests unitarios y de integración
 SKS.Regeneration/    verifica que Custom\ sobrevive a una regeneración
@@ -151,17 +158,17 @@ data/                donde va Orders.db (no se commitea: sample de terceros)
 ![La solución .NET 10](images/03-vs-solution.jpg)
 *La solución: capa de datos, caso de uso, tests. La aplicación legacy no se modifica.*
 
-## Cómo correrlo
+## Cómo ejecutarlo
 
-La ruta del primer comando es **donde hayas descargado la base del sample**; ajustala a tu máquina. Podés
-usar la línea de comandos o **Visual Studio 2026**: abrís `SKS.slnx` y corrés los tests desde el Test
+La ruta del primer comando es **donde hayas descargado la base del sample**; ajústala a tu máquina. Puedes
+usar la línea de comandos o **Visual Studio 2026**: abre `SKS.slnx` y ejecuta los tests desde el Test
 Explorer.
 
 ```powershell
 # 1. obtener la base del sample (ver data/README.md)
 pwsh data/prepare-data.ps1 -Source "C:\ruta\a\Orders.db"
 
-# 2. restaurar y testear
+# 2. restaurar y ejecutar tests
 dotnet test SKS.Logic.Tests\SKS.Logic.Tests.csproj
 
 # 3. chequeo de regeneración
@@ -172,6 +179,12 @@ pwsh SKS.Regeneration/check-regeneration.ps1             # exit 0 = Custom\ inta
 
 La suite usa una base SQLite real. Las escrituras corren dentro de un scope ambiente y se revierten, así que
 la base nunca se modifica. Si falta `Orders.db`, la suite se salta con un mensaje explícito.
+
+## Nota sobre la base de datos
+
+Esta prueba usa **SQLite** por portabilidad: un solo archivo, sin servidor, fácil de clonar y de revertir.
+EntitySpaces soporta además **SQL Server, Oracle, PostgreSQL, MySQL y MariaDB** con el mismo modelo de
+generación: cambiar de motor es cambiar el provider, no reescribir la capa.
 
 ## Qué no es esto
 
@@ -186,7 +199,7 @@ la base nunca se modifica. Si falta `Orders.db`, la suite se salta con un mensaj
 La aplicación de muestra (fuente VB6 y una traducción a WinForms):
 <https://github.com/GAPVelocityAI/SKSWinForms>
 
-EntitySpaces, la capa de datos usada acá (2026.11, BSD):
+EntitySpaces, la capa de datos usada aquí (2026.11, BSD):
 <https://github.com/paulcordova/EntitySpaces>
 
 ## Licencia

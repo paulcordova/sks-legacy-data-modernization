@@ -32,13 +32,16 @@ The answer here is yes, and the evidence is in the test suite.
    database and generates typed entities deterministically: no schema migration, no code-first model, no
    hand-written mapping.
 2. **Mapped the logic with an AI-agent skill.** The skills exist to **migrate rules**, not to replace the
-   data layer: the agent inventories and classifies the logic, while the data access rests on the classes
-   EntitySpaces generates. The output is a contract, written before any code.
+   data layer. The agent analyses the legacy logic while leaning on the classes EntitySpaces generates, so
+   it **cannot invent a model**: the data model already exists in the database and is expressed as typed
+   code. The output is a contract, written before any code.
 3. **Extracted the rule to .NET 10.** The calculation moved into a custom partial class of the generated
    entity; a use case orchestrates the writes; a data boundary hides the ORM. This lets the rules moved out
    of the legacy be handled in a **controlled, incremental** way, module by module.
-4. **Proved it with tests.** Small tests with a fake store, tests against the real database that are rolled
-   back, and a check that the custom layer survives regeneration.
+4. **Proved that nothing changed.** Small tests that use a **fake store** — an in-memory implementation of
+   the data boundary, with no database and no ORM — verify the rule in milliseconds; tests against the real
+   database run inside a transaction that is rolled back; and a check proves the custom layer survives
+   regeneration.
 
 That sequence is the product, not the code: generate, map, extract, prove.
 
@@ -48,16 +51,20 @@ That sequence is the product, not the code: generate, map, extract, prove.
 |---|---|
 | **Deterministic generation from the database** | The legacy schema stays the source of truth. Nothing is renamed, nothing is migrated |
 | **Typed entities instead of loose SQL** | Rules can live next to their data, in a partial class that is not overwritten |
-| **Stored procedures and legacy types** | The provider works against the schema as it is, including the awkward parts |
+| **Stored procedures and legacy types** | The provider works against the schema as it is, including the awkward parts: tables without a primary key, composite keys, views, triggers and procedures that return ad-hoc result sets |
 | **.NET 10** | The extracted layer runs on the current platform while the legacy app keeps running |
 | **BSD license** | No runtime lock-in; the generated code belongs to the project |
+
+![The legacy data model](images/07-database-model.jpg)
+*The data model is read as it is: the generator interprets it, it is not redesigned.*
 
 ## Why an AI agent and a skill
 
 Deciding *which* lines are a business rule is judgment, and judgment is not automatable. What a skill
-provides is **repeatability**: the same inventory, the same classification, the same acceptance criteria,
-the same human decision at four gates. The agent reads the legacy code; the skill keeps it honest; the tests
-decide whether it is right.
+provides is **repeatability**: the same inventory, the same classification, the same acceptance criteria.
+And at four checkpoints a person decides: **the rule map** (G1), **the layer contract** (G2), **the extracted
+class** (G3) and **the parity evidence** (G4). The agent reads the legacy code; the skill keeps it honest;
+the tests decide whether it is right.
 
 ## Evidence
 
@@ -67,12 +74,13 @@ decide whether it is right.
 *Studio generated 18 entities from the existing SQLite schema.*
 
 ![Tables selected for generation](images/02-studio-tables.jpg)
-*Tables come from the legacy database; there is no code-first model to maintain.*
+*The classes come from the tables in the legacy database; there is no code-first model and no `DbContext`
+to maintain — everything is compiled and strongly typed.*
 
 ### The rule lives in a custom class
 
 ![The extracted stock rule in Visual Studio](images/04-vs-stock-logic.jpg)
-*The calculation and its invariants live in `Stocks.Ajuste.cs`; the generated stub is never edited.*
+*The calculation and its invariants live in `Stocks.Adjustment.cs`; the generated stub is never edited.*
 
 ### The tests prove it
 
@@ -106,7 +114,7 @@ defect — and it is exactly the kind of thing nothing catches without parity te
 
 | | Before | After |
 |---|---|---|
-| Where the rule lives | Inside the form, next to the SQL | `Stocks.Ajuste.cs` (entity) |
+| Where the rule lives | Inside the form, next to the SQL | `Stocks.Adjustment.cs` (entity) |
 | Transaction | None: four independent statements | `esTransactionScope` around the use case |
 | Testability | Requires the app and a database | Unit tests in milliseconds; integration tests with rollback |
 | Error surface | Silent partial writes | All-or-nothing; failure is visible |
@@ -121,7 +129,7 @@ defect — and it is exactly the kind of thing nothing catches without parity te
                 |
         EsStockStore (EntitySpaces)     adapter: generated entities + esTransactionScope
                 |
-        Stocks / ManualStocks /         entity rules live in Custom\Stocks.Ajuste.cs
+        Stocks / ManualStocks /         entity rules live in Custom\Stocks.Adjustment.cs
         StockLog / Products
 ```
 
@@ -139,7 +147,7 @@ Rules applied:
 ```
 SKS.Data/            data layer
   Generated/         entities produced by the generator (18 tables)
-  Custom/            custom partial classes (the rule lives in Stocks.Ajuste.cs)
+  Custom/            custom partial classes (the rule lives in Stocks.Adjustment.cs)
 SKS.Logic/           use case + data boundary + EntitySpaces adapter
 SKS.Logic.Tests/     unit and integration tests
 SKS.Regeneration/    checks that Custom\ survives a regeneration
@@ -160,7 +168,7 @@ Explorer.
 # 1. get the sample database (see data/README.md)
 pwsh data/prepare-data.ps1 -Source "C:\path\to\Orders.db"
 
-# 2. restore and test
+# 2. restore and run tests
 dotnet test SKS.Logic.Tests\SKS.Logic.Tests.csproj
 
 # 3. regeneration check
@@ -171,6 +179,12 @@ pwsh SKS.Regeneration/check-regeneration.ps1             # exit 0 = Custom\ unto
 
 The suite uses a real SQLite database. Writes run inside an ambient scope and are rolled back, so the
 database is never modified. If `Orders.db` is missing, the suite is skipped with an explicit message.
+
+## Database note
+
+This pilot uses **SQLite** for portability: a single file, no server, easy to clone and to roll back.
+EntitySpaces also supports **SQL Server, Oracle, PostgreSQL, MySQL and MariaDB** with the same generation
+model: switching engines means switching the provider, not rewriting the layer.
 
 ## What this is not
 

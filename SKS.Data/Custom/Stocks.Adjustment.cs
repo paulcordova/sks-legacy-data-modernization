@@ -1,4 +1,4 @@
-﻿// Stocks.Ajuste.cs
+﻿// Stocks.Adjustment.cs
 // Purpose: stock entity rules (calculation and invariants). Lives next to the generated stub, never inside it.
 // Layer: Data (custom partial of the generated entity).
 // Rules: REGLA-017 (English identifiers), CONTRATO-011 (the entity computes).
