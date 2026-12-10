@@ -1,75 +1,122 @@
-﻿# SKS Pilot — Legacy Data Modernization with EntitySpaces
+# SKS Pilot — Extracting business logic from a legacy WinForms application into .NET 10, with evidence
 
 **[English](README.md) · [Español](README.es.md)**
 
-A working demonstration of moving **business logic out of a legacy WinForms application on .NET Framework
-and into .NET 10**, with tests that prove the behaviour is preserved — without rewriting the application
-and without changing the database.
+A practical demonstration of how to **take one business rule out of a legacy WinForms application and move
+it to .NET 10**, with tests that verify the behaviour is preserved. Without rewriting the application and
+without modifying the database.
 
-The application used here is a POS/inventory sample that was translated from VB6 to C#/.NET Framework by a
-commercial migration tool. The translation compiles and runs. The business logic, however, stayed glued to
-data access — and one write silently stopped working. This repository shows the step after translation.
+The application is a point-of-sale and inventory system, originally in VB6 and translated to C#/.NET
+Framework by a commercial tool. The translation compiles and runs, but it left two problems behind: the
+business logic stayed coupled to data access, and a silent defect introduced by the translation itself
+prevents one rule from working.
+
+This repository shows the step that follows translation: **isolate the rule, test it, and move it to
+.NET 10, keeping the legacy application as the reference.**
 
 ---
 
-## Why this pilot exists
+## Summary for decision makers
 
-Most modernization projects begin by deciding which UI technology will replace the old one, and finish when
-the code compiles on a newer framework. The hard part begins there:
+| | |
+|---|---|
+| **Situation** | The legacy application "works", but its business rules live inside the forms, mixed with SQL. Nobody can test them or change them without touching the interface. |
+| **What was done** | One real rule (manual stock adjustment) was extracted to .NET 10, behind automated tests, without changing the database schema or the original application. |
+| **What was found** | The automatic translation had introduced a defect: the application reported "Data modified successfully" while the stock was never updated. No test detected it. |
+| **Evidence** | 18 tests passing; the data layer was regenerated from the schema and all 55 custom classes remained intact. |
+| **What it enables** | Modernizing rule by rule, incrementally and verifiably, instead of betting on a full rewrite. |
+| **What it does not claim** | That the result extrapolates in time or cost to other projects. It is a feasibility proof, not a guarantee. |
 
-- the rule that decides *what to charge* is still inside a form, next to a `SqlCommand`;
-- changing it requires touching the UI, and no one can test it;
-- a translation defect can sit in production for years because nothing compares behaviour.
+## Pilot results
 
-This pilot answers a narrower, verifiable question: **can the logic of one legacy rule be moved to .NET 10,
-behind tests, while the legacy database and the legacy behaviour remain the reference?**
+| Result | Evidence |
+|---|---|
+| Entities generated | 18, from the existing SQLite schema |
+| Tests | 18 passed, 0 failed, 0 skipped |
+| Suite duration | 346 ms |
+| Data layer regeneration | 55 of 55 custom files intact |
+| Platform of the extracted logic | .NET 10 |
+| Legacy application | Unmodified |
 
-The answer here is yes, and the evidence is in the test suite.
+These results belong to this pilot. They are not a guarantee of time, productivity or risk reduction for
+other projects.
 
-## What we did — and what is repeatable
+## The problem
 
-1. **Generated the data layer from the legacy schema.** EntitySpaces Studio reads the existing SQLite
-   database and generates typed entities deterministically: no schema migration, no code-first model, no
+In many modernization projects, the first milestone is getting the code to compile on a newer framework, or
+replacing the interface. The most delicate part is left pending: the business rules.
+
+- The rule that decides how much to charge, or how to adjust stock, still lives inside a form, next to a
+  `SqlCommand`.
+- Changing it requires touching the interface, and it cannot be tested in isolation.
+- A defect introduced during translation can stay in production for years, because no test compares
+  behaviour.
+
+The question this pilot answers is narrow and verifiable:
+
+> **Can a legacy business rule be moved to .NET 10, with proof that its behaviour is preserved, keeping the
+> database and the original application as the reference?**
+
+For this case, the answer is yes. The evidence is in the test suite and in the regeneration check.
+
+## Approach: generate, map, extract, prove
+
+The process has four steps, and it is the part that can be repeated on other projects:
+
+1. **Generate the data layer from the legacy schema.** EntitySpaces Studio reads the existing SQLite
+   database and generates typed entities deterministically. No schema migration, no code-first model, no
    hand-written mapping.
-2. **Mapped the logic with an AI-agent skill.** The skills exist to **migrate rules**, not to replace the
-   data layer. The agent analyses the legacy logic while leaning on the classes EntitySpaces generates, so
-   it **cannot invent a model**: the data model already exists in the database and is expressed as typed
-   code. The output is a contract, written before any code.
-3. **Extracted the rule to .NET 10.** The calculation moved into a custom partial class of the generated
-   entity; a use case orchestrates the writes; a data boundary hides the ORM. This lets the rules moved out
-   of the legacy be handled in a **controlled, incremental** way, module by module.
-4. **Proved that nothing changed.** Small tests that use a **fake store** — an in-memory implementation of
-   the data boundary, with no database and no ORM — verify the rule in milliseconds; tests against the real
-   database run inside a transaction that is rolled back; and a check proves the custom layer survives
+2. **Identify and map the rules with an AI agent.** The agent, guided by a *skill* (specialised instructions
+   for this task), analyses the legacy logic and documents the rules. It relies on the entities generated
+   from the real database, so it does not invent a data model. Each rule's contract is written before any
+   code is touched.
+3. **Extract the rule to .NET 10.** The calculation moves to a custom partial class of the entity. A use case
+   coordinates the writes, and a data boundary isolates the ORM. This is how rules are migrated in a
+   controlled, incremental way.
+4. **Verify the behaviour.** Unit tests with a *fake store* (an in-memory implementation of the data
+   boundary, no database and no ORM) validate the rule in milliseconds. Integration tests against the real
+   database are rolled back on completion. One additional check verifies that the custom layer survives
    regeneration.
 
-That sequence is the product, not the code: generate, map, extract, prove.
+## Why EntitySpaces
 
-## Why EntitySpaces is the key piece
+EntitySpaces plays a concrete architectural role: generating a typed data layer from the existing schema and
+keeping custom rules separate from generated code.
 
-| Property | What it means for a legacy project |
+| Property | Implication for a legacy project |
 |---|---|
-| **Deterministic generation from the database** | The legacy schema stays the source of truth. Nothing is renamed, nothing is migrated |
-| **Typed entities instead of loose SQL** | Rules can live next to their data, in a partial class that is not overwritten |
-| **Stored procedures and legacy types** | The provider works against the schema as it is, including the awkward parts: tables without a primary key, composite keys, views, triggers and procedures that return ad-hoc result sets |
-| **.NET 10** | The extracted layer runs on the current platform while the legacy app keeps running |
-| **BSD license** | No runtime lock-in; the generated code belongs to the project |
+| **Deterministic generation from the database** | The legacy schema remains the source of truth. Nothing is renamed, nothing is migrated. |
+| **Typed entities instead of loose SQL** | Rules live next to their data, in partial classes that regeneration does not overwrite. |
+| **Compatibility with legacy structures** | The provider works with the schema as it is: tables without a primary key, composite keys, views, triggers and procedures that return ad-hoc result sets. |
+| **.NET 10** | The extracted logic runs on a current platform while the legacy application stays operational. |
+| **BSD license** | No vendor runtime dependency; the generated code belongs to the project. |
 
 ![The legacy data model](images/07-database-model.jpg)
 
-*The data model is read as it is: the generator interprets it, it is not redesigned.*
+*The data model is read as it exists: the generator interprets it, it does not redesign it.*
 
-## Why an AI agent and a skill
+## The role of AI and human control
 
-Deciding *which* lines are a business rule is judgment, and judgment is not automatable. What a skill
-provides is **repeatability**: the same inventory, the same classification, the same acceptance criteria.
-And at four checkpoints a person decides: **the rule map** (G1), **the layer contract** (G2), **the extracted
-class** (G3) and **the parity evidence** (G4). The agent reads the legacy code; the skill keeps it honest;
-the tests decide whether it is right.
+Deciding which lines of code constitute a business rule requires technical judgement. AI helps
+systematize the analysis, the documentation and the extraction, but validation is always a person's
+responsibility.
 
-## Evidence
+The *skill* provides **repeatability**: the same inventory, the same classification and the same acceptance
+criteria for every rule. The process includes four checkpoints where a person reviews and decides:
 
-### The data layer is generated, not written
+| Checkpoint | What is decided |
+|---|---|
+| **G1 — Rule map** | Which rules are extracted and in what order. |
+| **G2 — Layer contract** | How the rule is delimited and what its dependencies are. |
+| **G3 — Extracted class** | Whether the implementation is correct and maintainable. |
+| **G4 — Parity evidence** | Whether the behaviour matches the expected one. |
+
+The agent analyses the legacy code; the skill structures the process; the tests provide evidence; human
+review validates the result.
+
+## Technical evidence
+
+### The data layer is generated, not written by hand
 
 ![EntitySpaces Studio generating the data layer](images/01-studio-generated-classes.jpg)
 
@@ -77,21 +124,21 @@ the tests decide whether it is right.
 
 ![Tables selected for generation](images/02-studio-tables.jpg)
 
-*The classes come from the tables in the legacy database; there is no code-first model and no `DbContext`
-to maintain — everything is compiled and strongly typed.*
+*The classes come from the tables in the legacy database. There is no code-first model and no `DbContext` to
+maintain: everything is compiled and strongly typed.*
 
 ### The rule lives in a custom class
 
 ![The extracted stock rule in Visual Studio](images/04-vs-stock-logic.jpg)
 
-*The calculation and its invariants live in `Stocks.Adjustment.cs`; the generated stub is never edited.*
+*The calculation and its invariants live in `Stocks.Adjustment.cs`. Generated code is never edited.*
 
 ### The tests prove it
 
 ![Unit tests in Visual Studio](images/05-vs-unit-tests.jpg)
 
-*18 tests: unit tests with a fake store, integration tests against the real database, a rollback test and
-the regeneration check.*
+*18 tests: unit tests with a fake store, integration against the real database with rollback, and the
+regeneration check.*
 
 ```text
 Passed!  - Failed: 0, Passed: 18, Skipped: 0, Duration: 346 ms
@@ -99,16 +146,16 @@ Passed!  - Failed: 0, Passed: 18, Skipped: 0, Duration: 346 ms
 
 ### Regeneration proof
 
-Regenerating rewrites the generated classes; the custom layer must not change. This is one real
-regeneration, with the checks that prove it.
+Regenerating rewrites the generated classes, but the custom layer must not change. This is one real
+regeneration, with the checks that verify it.
 
-![Studio before regeneration](images/08-studio-before-regeneration.jpg)
+![Studio before regenerating](images/08-studio-before-regeneration.jpg)
 
 *Before: the data layer and the custom layer as they are.*
 
 ![Custom layer not modified](images/09-studio-regeneration-custom-not-modified.jpg)
 
-*After regenerating: the generator reports the custom classes were not modified.*
+*After regenerating: the generator reports that the custom classes were not modified.*
 
 ![Generated classes modified](images/10-studio-regeneration-generated-modified.jpg)
 
@@ -116,86 +163,111 @@ regeneration, with the checks that prove it.
 
 ![Only the generation date changed](images/11-studio-regeneration-date-only.jpg)
 
-*When the schema does not change, the only difference is the generation date.*
+*When the schema does not change, the only difference is the generation date. That is what makes the
+generation "deterministic".*
 
 ```text
 Baseline: 55 files in SKS.Data\Custom
 Custom intact: 55 files
 ```
 
-### The defect that started it
+### The defect that started the pilot
 
-The defect below comes from the **VB6 → WinForms translation step**, not from the original business logic.
-In the translated code (`Upgraded/frmAdjustStockManual.cs`, line 125):
+The defect was introduced in the VB6 → WinForms step; it does not belong to the original business logic. In
+the translated code (`Upgraded/frmAdjustStockManual.cs`, line 125):
 
 ```csharp
 modConnection.ExecuteSql($"Update Products Set UnitsInStock = UnitsInStock + {deltaStock.ToString()}" +
                          $" Where ProductId = '& currentIdProduct &'");
 ```
 
-The second line is an interpolated string **without braces**: the `WHERE` compares against the literal
-`& currentIdProduct &`. `Products.UnitsInStock` is never updated, while the UI reports
-"Data modified successfully". The original VB6 concatenated the value correctly, so this is a translation
-defect — and it is exactly the kind of thing nothing catches without parity tests.
+The second line is an interpolated string **without braces**, so the variable is never evaluated: the
+`WHERE` compares `ProductId` against the literal text `& currentIdProduct &`. No row matches,
+`Products.UnitsInStock` is never updated, and the interface still shows "Data modified successfully".
+
+The original VB6 concatenated the value correctly. This is a **translation defect**, not a business rule,
+and it is exactly the kind of error that goes unnoticed without behavioural tests.
+
+Two observations that apply to any similar project:
+
+- **This pattern is probably not unique.** If a translation tool produced it once, it is worth searching for
+  it across the rest of the code base.
+- **Building SQL by concatenation is also a risky practice** (SQL injection), independently of this defect.
 
 ![The stock table](images/06-stock-table.jpg)
 
-*The table the rule updates: 18 tests run against it and leave it untouched.*
+*The table the rule updates: the 18 tests run against it and leave it untouched.*
 
 ## Before and after
 
-| | Before | After |
+| Aspect | Before | After |
 |---|---|---|
 | Where the rule lives | Inside the form, next to the SQL | `Stocks.Adjustment.cs` (entity) |
-| Transaction | None: four independent statements | `esTransactionScope` around the use case |
-| Testability | Requires the app and a database | Unit tests in milliseconds; integration tests with rollback |
-| Error surface | Silent partial writes | All-or-nothing; failure is visible |
-| Regeneration | Manual edits inside generated code | Custom layer untouched by regeneration |
+| SQL construction | Strings concatenated by hand | Generated typed entities |
+| Transaction | Four independent statements, no transaction | `esTransactionScope` around the use case |
+| Testability | Requires the application and a database | Unit tests in milliseconds; integration with rollback |
+| Error surface | Partial writes and silent failures | Atomic operation; the failure becomes visible |
+| Regeneration | Manual edits inside generated code | Custom layer intact |
 
 ## Architecture
 
-```
-        ApplyStockAdjustment            use case: orchestrates, does not compute
-                |
-                | IStockStore           boundary: knows how to load and persist
-                |
-        EsStockStore (EntitySpaces)     adapter: generated entities + esTransactionScope
-                |
-        Stocks / ManualStocks /         entity rules live in Custom\Stocks.Adjustment.cs
-        StockLog / Products
+```text
+ApplyStockAdjustment             use case: coordinates, does not compute
+        |
+        | IStockStore            boundary: knows how to load and persist
+        |
+EsStockStore (EntitySpaces)      adapter: generated entities + esTransactionScope
+        |
+Stocks / ManualStocks /          entity rules in Custom\Stocks.Adjustment.cs
+StockLog / Products
 ```
 
-Rules applied:
+Design rules applied:
 
 - **The entity computes and validates** (`IsValidAdjustment`, `DeltaPrice`, `ApplyAdjustment`).
-- **The use case only orders calls** and owns the transaction boundary.
-- **The adapter contains no business rules.**
-- **The stock is loaded inside the transaction**, shrinking the read-modify-write window. Real concurrency
-  protection depends on the target database (row locking or rowversion); SQLite serializes writers but does
-  not lock readers.
+- **The use case only coordinates calls** and owns the transactional boundary.
+- **The adapter contains no business rules.** Changing the ORM or the engine does not touch the rule.
+- **The stock is loaded inside the transaction**, reducing the read-modify-write window. Effective
+  concurrency protection depends on the target engine (row locking or rowversion). SQLite serializes
+  writers but does not lock readers.
 
-## Layout
+## Taking it to a real project
 
-```
-SKS.Data/            data layer
-  Generated/         entities produced by the generator (18 tables)
-  Custom/            custom partial classes (the rule lives in Stocks.Adjustment.cs)
-SKS.Logic/           use case + data boundary + EntitySpaces adapter
-SKS.Logic.Tests/     unit and integration tests
-SKS.Regeneration/    checks that Custom\ survives a regeneration
-images/              screenshots used in this document
-data/                where Orders.db goes (not committed: third-party sample)
-```
+This pilot is not a migration plan, but it does suggest how to start with limited risk:
 
-![The .NET 10 solution](images/03-vs-solution.jpg)
+- **Choose a small rule with business impact and little dependency on the interface.** Price calculations,
+  stock, discounts or taxes are usually good candidates.
+- **Keep the database as it is.** The legacy schema is the reference; nothing is renamed or migrated during
+  the extraction.
+- **Write the contract and the rule's tests first,** and only then move the code.
+- **Have people review at every checkpoint (G1–G4).** AI accelerates the analysis; it does not replace the
+  decision.
+- **Repeat rule by rule.** Each extraction is independent and verifiable, and the legacy application stays
+  operational in the meantime.
 
-*The solution: data layer, use case, tests. The legacy application is not modified.*
+## Frequently asked questions
 
-## Run it
+**Does the application have to be rewritten?**
+No. The approach extracts rules one by one; the legacy application is not modified.
 
-The path in the first command is **wherever you downloaded the sample database**; adjust it to your machine.
-You can use the command line or **Visual Studio 2026**: open `SKS.slnx` and run the tests from the Test
-Explorer.
+**Does the database have to be migrated?**
+No. The existing schema is the source of truth, and the entities are generated from it.
+
+**What happens if the schema changes?**
+The data layer is regenerated. The custom classes, where the rules live, are not overwritten, and an
+automated check verifies it.
+
+**What role does AI play?**
+It accelerates the analysis and documentation of rules within a structured process. Decisions are made by
+people at four checkpoints, and the final evidence is the tests.
+
+**Does it work with other database engines?**
+Yes. See the note below.
+
+## How to run the pilot
+
+The path in the first command is wherever you downloaded the sample database; adjust it to your machine. You
+can use the command line or **Visual Studio 2026**: open `SKS.slnx` and run the tests from the Test Explorer.
 
 ```powershell
 # 1. get the sample database (see data/README.md)
@@ -210,29 +282,53 @@ pwsh SKS.Regeneration/check-regeneration.ps1 -Baseline   # snapshot of Custom\
 pwsh SKS.Regeneration/check-regeneration.ps1             # exit 0 = Custom\ untouched
 ```
 
-The suite uses a real SQLite database. Writes run inside an ambient scope and are rolled back, so the
-database is never modified. If `Orders.db` is missing, the suite is skipped with an explicit message.
+The suite uses a real SQLite database. Writes run inside an ambient scope and are rolled back on completion,
+so the database is never modified. If `Orders.db` is missing, the suite is skipped with an explicit message.
+
+## Repository layout
+
+```text
+SKS.Data/            data layer
+  Generated/         entities produced by the generator (18 tables)
+  Custom/            custom partial classes (the rule lives in Stocks.Adjustment.cs)
+SKS.Logic/           use case + data boundary + EntitySpaces adapter
+SKS.Logic.Tests/     unit and integration tests
+SKS.Regeneration/    verifies that Custom\ survives a regeneration
+images/              screenshots used in this document
+data/                where Orders.db goes (not included: third-party sample)
+```
+
+![The .NET 10 solution](images/03-vs-solution.jpg)
+
+*The solution contains the data layer, the logic and the tests. The legacy application is not modified.*
 
 ## Database note
 
-This pilot uses **SQLite** for portability: a single file, no server, easy to clone and to roll back.
+SQLite is used in this pilot for portability: a single file, no server, easy to clone and to roll back.
+
 EntitySpaces also supports **SQL Server, Oracle, PostgreSQL, MySQL and MariaDB** with the same generation
-model: switching engines means switching the provider, not rewriting the layer.
+model. Changing engines means changing the provider, not rewriting the layer.
 
-## What this is not
+## Scope and limitations
 
-- **Not the migration method.** The rules, templates and portable package live elsewhere; this repository
-  shows the result of applying them.
-- **Not the original application.** No third-party source code is vendored; the sample is referenced by link
-  and obtained separately.
-- **Not a product.** It is one extraction, end to end, with evidence.
+- **It is a feasibility proof, not a complete migration method.** The rules, templates and portable package
+  live elsewhere; this repository shows the result of applying them.
+- **It extracts one rule.** The pilot demonstrates extracting one rule from a WinForms application. It can
+  serve as a reference for broader initiatives focused on business logic and backend.
+- **It does not migrate the interface.** It does not cover replacing WinForms with another UI technology
+  (web, modern desktop or other), nor reconnecting the legacy interface to the extracted logic.
+- **It does not include the original application.** Third-party code is referenced by link and obtained
+  separately.
+- **It is not a product.** It is one extraction, end to end, with evidence.
 
 ## Original projects
 
-The sample application (VB6 source and a WinForms translation):
+The sample application (VB6 source and WinForms translation):
+
 <https://github.com/GAPVelocityAI/SKSWinForms>
 
 EntitySpaces, the data layer used here (2026.11, BSD):
+
 <https://github.com/paulcordova/EntitySpaces>
 
 ## License
