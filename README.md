@@ -1,4 +1,4 @@
-# SKS Pilot — Extracting business logic from a legacy WinForms application into .NET 10, with evidence
+﻿# SKS Pilot — Extracting business logic from a legacy WinForms application into .NET 10, with evidence
 
 **[English](README.md) · [Español](README.es.md)**
 
@@ -32,9 +32,10 @@ This repository shows the step that follows translation: **isolate the rule, tes
 | Result | Evidence |
 |---|---|
 | Entities generated | 18, from the existing SQLite schema |
-| Tests | 18 passed, 0 failed, 0 skipped |
-| Suite duration | 346 ms |
+| Tests | 21 passed, 0 failed, 0 skipped |
+| Suite duration | 371 ms |
 | Data layer regeneration | 55 of 55 custom files intact |
+| End-to-end (use case + adapter) | 3 tests against a temporary copy of the database; the original file is unchanged |
 | Platform of the extracted logic | .NET 10 |
 | Legacy application | Unmodified |
 
@@ -137,11 +138,11 @@ maintain: everything is compiled and strongly typed.*
 
 ![Unit tests in Visual Studio](images/05-vs-unit-tests.jpg)
 
-*18 tests: unit tests with a fake store, integration against the real database with rollback, and the
+*21 tests: unit tests with a fake store, integration against the real database with rollback, and the
 regeneration check.*
 
 ```text
-Passed!  - Failed: 0, Passed: 18, Skipped: 0, Duration: 346 ms
+Passed!  - Failed: 0, Passed: 21, Skipped: 0, Duration: 371 ms
 ```
 
 ### Regeneration proof
@@ -196,7 +197,7 @@ Two observations that apply to any similar project:
 
 ![The stock table](images/06-stock-table.jpg)
 
-*The table the rule updates: the 18 tests run against it and leave it untouched.*
+*The table the rule updates: the 21 tests run against it and leave it untouched.*
 
 ## Before and after
 

@@ -1,4 +1,4 @@
-# SKS Pilot — Extraer lógica de negocio de una aplicación WinForms legacy hacia .NET 10, con evidencia
+﻿# SKS Pilot — Extraer lógica de negocio de una aplicación WinForms legacy hacia .NET 10, con evidencia
 
 **[English](README.md) · [Español](README.es.md)**
 
@@ -26,9 +26,10 @@ Este repositorio muestra el paso que sigue a la traducción: **aislar la regla, 
 | Resultado | Evidencia |
 |---|---|
 | Entidades generadas | 18, desde el esquema SQLite existente |
-| Tests | 18 aprobados, 0 fallidos, 0 omitidos |
-| Duración de la suite | 346 ms |
+| Tests | 21 aprobados, 0 fallidos, 0 omitidos |
+| Duración de la suite | 371 ms |
 | Regeneración de la capa de datos | 55 de 55 archivos custom intactos |
+| Prueba de punta a punta (caso de uso + adaptador) | 3 tests contra una copia temporal de la base; el archivo original no se modifica |
 | Plataforma de la lógica extraída | .NET 10 |
 | Aplicación legacy | Sin modificar |
 
@@ -110,10 +111,10 @@ El agente analiza el código legacy; el skill estructura el proceso; los tests a
 
 ![Tests unitarios en Visual Studio](images/05-vs-unit-tests.jpg)
 
-*18 tests: unitarios con almacén falso, integración contra la base real con rollback, y comprobación de regeneración.*
+*21 tests: unitarios con almacén falso, integración contra la base real con rollback, y comprobación de regeneración.*
 
 ```text
-Passed!  - Failed: 0, Passed: 18, Skipped: 0, Duration: 346 ms
+Passed!  - Failed: 0, Passed: 21, Skipped: 0, Duration: 371 ms
 ```
 
 ### Prueba de regeneración
@@ -161,7 +162,7 @@ Dos observaciones útiles para cualquier proyecto similar:
 
 ![La tabla de stock](images/06-stock-table.jpg)
 
-*La tabla que la regla actualiza: los 18 tests se ejecutan contra ella y la dejan intacta.*
+*La tabla que la regla actualiza: los 21 tests se ejecutan contra ella y la dejan intacta.*
 
 ## Antes y después
 

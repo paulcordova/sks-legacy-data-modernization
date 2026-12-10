@@ -24,21 +24,22 @@ namespace SKS.Logic.Tests
         {
             esProviderFactory.Factory = new esDataProviderFactory();
 
-            if (esConfigSettings.ConnectionInfo.Connections["SqliteTest"] != null)
-                return;
-
-            var dbPath = Path.Combine(AppContext.BaseDirectory, "Orders.db");
-            if (!File.Exists(dbPath))
-                Assert.Inconclusive("Orders.db not found in the output folder. Run scripts/prepare-data.ps1 and rebuild.");
-
-            var conn = new esConnectionElement
+            if (esConfigSettings.ConnectionInfo.Connections["SqliteTest"] == null)
             {
-                Name = "SqliteTest",
-                Provider = "EntitySpaces.SqliteClientProvider",
-                ConnectionString = "Data Source=" + dbPath + ";Version=3;"
-            };
+                var dbPath = Path.Combine(AppContext.BaseDirectory, "Orders.db");
+                if (!File.Exists(dbPath))
+                    Assert.Inconclusive("Orders.db not found in the output folder. Run scripts/prepare-data.ps1 and rebuild.");
 
-            esConfigSettings.ConnectionInfo.Connections.Add(conn);
+                var conn = new esConnectionElement
+                {
+                    Name = "SqliteTest",
+                    Provider = "EntitySpaces.SqliteClientProvider",
+                    ConnectionString = "Data Source=" + dbPath + ";Version=3;"
+                };
+
+                esConfigSettings.ConnectionInfo.Connections.Add(conn);
+            }
+
             esConfigSettings.ConnectionInfo.Default = "SqliteTest";
         }
     }
