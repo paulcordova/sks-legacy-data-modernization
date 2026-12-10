@@ -12,3 +12,9 @@ NuGet.local.config
 
 # Regeneration baseline (derived, per-machine)
 SKS.Regeneration/custom.sha256
+
+# Slides: generated exports (regenerate locally)
+slides/slides.pdf
+slides/diagrams/pipeline.png
+slides/diagrams/pipeline.jpg
+slides/images/pipeline.png

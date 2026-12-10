@@ -1,20 +1,17 @@
 ﻿---
 marp: true
 theme: gaia
-paginate: false
+class: invert
+paginate: true
 header: 'SKS Pilot — Legacy Data Modernization with EntitySpaces'
-footer: 'github.com/paulcordova/sks-legacy-data-modernization'
+footer: 'Conectemos — netstep.cl — 2026'
 style: |
   section { font-size: 26px; }
-  h1, h2 { color: #2c5282; }
   .stats { display: flex; gap: 2.5rem; justify-content: center; margin-top: 1.8rem; }
   .stat { text-align: center; }
-  .stat b { display: block; font-size: 46px; color: #2c5282; }
+  .stat b { display: block; font-size: 46px; }
   .links { text-align: center; margin-top: 2rem; font-size: 20px; }
 ---
-
-<!-- _header: '' -->
-<!-- _footer: '' -->
 
 # SKS Pilot
 
@@ -69,4 +66,24 @@ Narración (EN):
 For a legacy team this means controlled, incremental progress: one rule at a time, with
 tests and without touching the database. The code, the tests and the regeneration check
 are in the repository.
+-->
+
+---
+
+# Let's talk
+
+![bg left:38%](images/Paul-Cordova.png)
+
+### How I can help
+
+- Extract one rule, prove it, then scale.
+- Modernize business logic without a rewrite.
+- Leave a tested layer your team can own.
+
+📧 [paul.cordova@netstep.cl] | 📞 [WhatsApp: +56 9 6345 8757]
+
+<!--
+Narración (EN):
+If you have a legacy application where the rules live inside the forms, this is the
+starting point. Extract one rule, prove it with tests, and then decide how far to go.
 -->
