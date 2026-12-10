@@ -23,7 +23,7 @@ This repository shows the step that follows translation: **isolate the rule, tes
 | **Situation** | The legacy application "works", but its business rules live inside the forms, mixed with SQL. Nobody can test them or change them without touching the interface. |
 | **What was done** | One real rule (manual stock adjustment) was extracted to .NET 10, behind automated tests, without changing the database schema or the original application. |
 | **What was found** | The automatic translation had introduced a defect: the application reported "Data modified successfully" while the stock was never updated. No test detected it. |
-| **Evidence** | 18 tests passing; the data layer was regenerated from the schema and all 55 custom classes remained intact. |
+| **Evidence** | 21 tests passing; the data layer was regenerated from the schema and all 55 custom classes remained intact. |
 | **What it enables** | Modernizing rule by rule, incrementally and verifiably, instead of betting on a full rewrite. |
 | **What it does not claim** | That the result extrapolates in time or cost to other projects. It is a feasibility proof, not a guarantee. |
 

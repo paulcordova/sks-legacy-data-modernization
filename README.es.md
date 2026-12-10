@@ -17,7 +17,7 @@ Este repositorio muestra el paso que sigue a la traducción: **aislar la regla, 
 | **Situación** | La aplicación legacy "funciona", pero sus reglas de negocio viven dentro de los formularios, mezcladas con SQL. Nadie puede probarlas ni cambiarlas sin tocar la interfaz. |
 | **Qué se hizo** | Se extrajo una regla real (ajuste manual de stock) a .NET 10, detrás de pruebas automatizadas, sin cambiar el esquema de la base ni la aplicación original. |
 | **Qué se encontró** | La traducción automática había introducido un defecto: la aplicación informaba "Data modified successfully" mientras el stock nunca se actualizaba. Ninguna prueba lo detectaba. |
-| **Evidencia** | 18 tests aprobados; la capa de datos se regeneró desde el esquema y las 55 clases custom quedaron intactas. |
+| **Evidencia** | 21 tests aprobados; la capa de datos se regeneró desde el esquema y las 55 clases custom quedaron intactas. |
 | **Qué habilita** | Modernizar por reglas, de forma incremental y verificable, en lugar de apostar a una reescritura completa. |
 | **Qué no afirma** | Que el resultado sea extrapolable en tiempos o costos a otros proyectos. Es una prueba de viabilidad, no una garantía. |
 
