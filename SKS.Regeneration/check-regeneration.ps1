@@ -1,7 +1,7 @@
-﻿# Verifica que la regeneracion de Studio no toco la capa custom.
-# Uso:
-#   .\check-regeneration.ps1 -Baseline     fija el estado actual de SKS.Data\Custom
-#   .\check-regeneration.ps1               compara contra el baseline (exit 1 si cambio)
+﻿# Verifies that regenerating with the generator did not modify the custom layer.
+# Usage:
+#   .\check-regeneration.ps1 -Baseline     snapshot the current state of SKS.Data\Custom
+#   .\check-regeneration.ps1               compare against the baseline (exit 1 if changed)
 param(
     [string]$Root = (Split-Path $PSScriptRoot -Parent),
     [switch]$Baseline
@@ -11,7 +11,7 @@ $ErrorActionPreference = 'Stop'
 $custom = Join-Path $Root 'SKS.Data\Custom'
 $state = Join-Path $PSScriptRoot 'custom.sha256'
 
-if (-not (Test-Path $custom)) { throw "No existe $custom" }
+if (-not (Test-Path $custom)) { throw "Not found: $custom" }
 
 $files = Get-ChildItem $custom -Recurse -File -Filter *.cs | Sort-Object FullName
 $lines = $files | ForEach-Object {
@@ -20,22 +20,22 @@ $lines = $files | ForEach-Object {
 
 if ($Baseline) {
     Set-Content -Path $state -Value $lines -Encoding utf8
-    Write-Host "Baseline: $($files.Count) archivos en SKS.Data\Custom"
+    Write-Host "Baseline: $($files.Count) files in SKS.Data\Custom"
     exit 0
 }
 
 if (-not (Test-Path $state)) {
-    Write-Host "Falta el baseline. Corre: .\check-regeneration.ps1 -Baseline"
+    Write-Host "Missing baseline. Run: .\check-regeneration.ps1 -Baseline"
     exit 2
 }
 
 $prev = Get-Content $state -Encoding utf8
 $diff = Compare-Object $prev $lines
 if ($diff) {
-    Write-Host "CUSTOM CAMBIO tras regenerar:" -ForegroundColor Red
+    Write-Host "CUSTOM CHANGED after regeneration:" -ForegroundColor Red
     $diff | Format-Table -AutoSize
     exit 1
 }
 
-Write-Host "Custom intacto: $($files.Count) archivos" -ForegroundColor Green
+Write-Host "Custom intact: $($files.Count) files" -ForegroundColor Green
 exit 0

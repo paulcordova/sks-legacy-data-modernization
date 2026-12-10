@@ -1,4 +1,4 @@
-# SKS Pilot — Modernización de datos legacy con EntitySpaces
+﻿# SKS Pilot — Modernización de datos legacy con EntitySpaces
 
 **[English](README.md) · [Español](README.es.md)**
 
@@ -56,6 +56,7 @@ Esa secuencia es el producto, no el código: generar, mapear, extraer, probar.
 | **Licencia BSD** | Sin lock-in de runtime; el código generado es del proyecto |
 
 ![El modelo de datos legacy](images/07-database-model.jpg)
+
 *El modelo de datos se lee tal como está: el generador lo interpreta, no lo rediseña.*
 
 ## Por qué un agente IA y un skill
@@ -71,25 +72,55 @@ código legacy; el skill lo mantiene honesto; los tests deciden si está bien.
 ### La capa de datos se genera, no se escribe
 
 ![EntitySpaces Studio generando la capa de datos](images/01-studio-generated-classes.jpg)
+
 *Studio generó 18 entidades desde el esquema SQLite existente.*
 
 ![Tablas seleccionadas para generar](images/02-studio-tables.jpg)
+
 *Las clases salen de las tablas de la base legacy; no hay modelo code-first ni `DbContext` que mantener:
 todo es compilado y fuertemente tipado.*
 
 ### La regla vive en una clase custom
 
 ![La regla de stock extraída en Visual Studio](images/04-vs-stock-logic.jpg)
+
 *El cálculo y sus invariantes viven en `Stocks.Adjustment.cs`; el stub generado nunca se edita.*
 
 ### Los tests lo demuestran
 
 ![Tests unitarios en Visual Studio](images/05-vs-unit-tests.jpg)
+
 *18 tests: unitarios con almacén falso, integración contra la base real, rollback y chequeo de
 regeneración.*
 
 ```text
 Passed!  - Failed: 0, Passed: 18, Skipped: 0, Duration: 346 ms
+```
+
+### Prueba de regeneración
+
+Regenerar reescribe las clases generadas; la capa custom no debe cambiar. Esta es una regeneración real,
+con las comprobaciones que lo demuestran.
+
+![Studio antes de regenerar](images/08-studio-before-regeneration.jpg)
+
+*Antes: la capa de datos y la capa custom tal como están.*
+
+![Capa custom sin modificar](images/09-studio-regeneration-custom-not-modified.jpg)
+
+*Después de regenerar: el generador informa que las clases custom no se modificaron.*
+
+![Clases generadas modificadas](images/10-studio-regeneration-generated-modified.jpg)
+
+*Las clases generadas se reescribieron, como se esperaba.*
+
+![Solo cambió la fecha de generación](images/11-studio-regeneration-date-only.jpg)
+
+*Cuando el esquema no cambia, la única diferencia es la fecha de generación.*
+
+```text
+Baseline: 55 files in SKS.Data\Custom
+Custom intact: 55 files
 ```
 
 ### El defecto que lo originó
@@ -108,6 +139,7 @@ La segunda línea es una cadena interpolada **sin llaves**: el `WHERE` compara c
 de negocio — y es exactamente lo que nada detecta sin pruebas de paridad.
 
 ![La tabla de stock](images/06-stock-table.jpg)
+
 *La tabla que la regla actualiza: los 18 tests corren contra ella y la dejan intacta.*
 
 ## Antes y después
@@ -156,6 +188,7 @@ data/                donde va Orders.db (no se commitea: sample de terceros)
 ```
 
 ![La solución .NET 10](images/03-vs-solution.jpg)
+
 *La solución: capa de datos, caso de uso, tests. La aplicación legacy no se modifica.*
 
 ## Cómo ejecutarlo

@@ -5,12 +5,12 @@
       <RecordedTemplate Name="Custom - Classes Master (C#)">
         <Template Name="Custom - Classes Master (C#)" Path="{fixup}C#\Custom - Classes Master (C#).est" Version="2026.11.0.0" />
         <Input>
-          <Item Type="System.String" Key="EntityType" Value="Tables" />
-          <Item Type="System.String" Key="Database" Value="main" />
-          <Item Type="System.String" Key="Namespace" Value="BusinessObjects" />
-          <Item Type="System.String" Key="OutputPath" Value="{fixup\custom}" />
           <Item Type="(null)" Key="View" />
+          <Item Type="System.String" Key="Namespace" Value="BusinessObjects" />
+          <Item Type="System.String" Key="Database" Value="main" />
           <Item Type="System.Collections.ArrayList" Key="Entities" Value="Categories,Customers,InvoiceDetails,Levels,Products,ProductsByCustomer,ProductsByProvider,Providers,Users,Warehouses,OrderRequests,Invoices,ManualStocks,OrderReceptionDetails,OrderReceptions,OrderRequestDetails,StockLog,Stocks" />
+          <Item Type="System.String" Key="OutputPath" Value="{fixup\custom\}" />
+          <Item Type="System.String" Key="EntityType" Value="Tables" />
         </Input>
         <esSettings>
           <Driver>SQLite</Driver>
@@ -97,41 +97,38 @@
       <RecordedTemplate Name="Generated - Classes Master (C#)">
         <Template Name="Generated - Classes Master (C#)" Path="{fixup}C#\Generated - Classes Master (C#).est" Version="2026.11.0.0" />
         <Input>
-          <Item Type="System.String" Key="OutputPath" Value="{fixup\generated\}" />
-          <Item Type="EntitySpaces.MetadataEngine.esPluginSource" Key="Source" Value="EntitySpaces.MetadataEngine.esPluginSource" />
-          <Item Type="System.Boolean" Key="GenerateStrProperties" Value="False" />
-          <Item Type="System.Boolean" Key="UseDnnObjectQualifier" Value="False" />
-          <Item Type="(null)" Key="View" />
-          <Item Type="System.Boolean" Key="WcfSupport" Value="False" />
-          <Item Type="System.Boolean" Key="GenerateHierarchicalModelSelectedTablesOnly" Value="False" />
-          <Item Type="System.Boolean" Key="GenerateProxyStub" Value="False" />
-          <Item Type="System.Boolean" Key="GenerateSingleFile" Value="True" />
-          <Item Type="System.Boolean" Key="GenerateHierarchicalModel" Value="True" />
-          <Item Type="System.String" Key="Namespace" Value="BusinessObjects" />
-          <Item Type="System.Boolean" Key="GenerateHierarchicalRiaServicesSupport" Value="False" />
-          <Item Type="System.Boolean" Key="TargetTheCompactFramework" Value="False" />
+          <Item Type="System.Boolean" Key="WcfOrder" Value="True" />
           <Item Type="System.String" Key="Database" Value="main" />
           <Item Type="System.Boolean" Key="LINQtoSQL" Value="False" />
-          <Item Type="EntitySpaces.MetadataEngine.Plugin.PluginColumns" Key="Columns" Value="EntitySpaces.MetadataEngine.Plugin.PluginColumns" />
-          <Item Type="System.String" Key="WcfDataContract" Value="http://tempuri.org/" />
-          <Item Type="System.Boolean" Key="SerializableQueries" Value="False" />
           <Item Type="System.Boolean" Key="DebuggerDisplay" Value="False" />
-          <Item Type="System.Boolean" Key="GenerateHierarchicalDataContracts" Value="False" />
-          <Item Type="System.Boolean" Key="MetadataClassShouldIgnoreSchema" Value="True" />
-          <Item Type="System.Boolean" Key="WcfOrder" Value="True" />
-          <Item Type="System.Boolean" Key="CompactXML" Value="False" />
-          <Item Type="System.String" Key="ConnectionName" Value="" />
-          <Item Type="System.Boolean" Key="WcfIsRequired" Value="False" />
-          <Item Type="System.Boolean" Key="MetadataClassShouldIgnoreCatalog" Value="True" />
+          <Item Type="System.Boolean" Key="GenerateHierarchicalModel" Value="True" />
+          <Item Type="System.Boolean" Key="GenerateHierarchicalRiaServicesSupport" Value="False" />
+          <Item Type="System.Boolean" Key="WcfSupport" Value="False" />
           <Item Type="System.Boolean" Key="IncludeRowStateInXml" Value="True" />
+          <Item Type="System.Boolean" Key="TargetTheCompactFramework" Value="False" />
+          <Item Type="System.Boolean" Key="GenerateProxyStub" Value="False" />
+          <Item Type="System.String" Key="EntityType" Value="Tables" />
+          <Item Type="System.Boolean" Key="UseCustomBaseClass" Value="False" />
+          <Item Type="System.Boolean" Key="GenerateHierarchicalDataContracts" Value="False" />
+          <Item Type="System.String" Key="ConnectionName" Value="" />
+          <Item Type="System.Boolean" Key="GenerateStrProperties" Value="False" />
+          <Item Type="System.Boolean" Key="MetadataClassShouldIgnoreCatalog" Value="True" />
+          <Item Type="System.Boolean" Key="WcfEmitDefaultValue" Value="True" />
+          <Item Type="System.Boolean" Key="GenerateSingleFile" Value="True" />
+          <Item Type="System.Boolean" Key="DebugVisualizer" Value="False" />
+          <Item Type="System.Boolean" Key="MetadataClassShouldIgnoreSchema" Value="True" />
+          <Item Type="System.Boolean" Key="WcfIsRequired" Value="False" />
           <Item Type="System.Boolean" Key="SupportINotifyChanged" Value="False" />
           <Item Type="System.Collections.ArrayList" Key="Entities" Value="Categories,Customers,InvoiceDetails,Levels,Products,ProductsByCustomer,ProductsByProvider,Providers,Users,Warehouses,OrderRequests,Invoices,ManualStocks,OrderReceptionDetails,OrderReceptions,OrderRequestDetails,StockLog,Stocks" />
-          <Item Type="System.Boolean" Key="UseCustomBaseClass" Value="False" />
-          <Item Type="System.Boolean" Key="DebugVisualizer" Value="False" />
-          <Item Type="System.String" Key="EntityType" Value="Tables" />
-          <Item Type="System.Boolean" Key="WcfEmitDefaultValue" Value="True" />
           <Item Type="System.Boolean" Key="TargetMultipleDatabases" Value="False" />
-          <Item Type="EntitySpaces.MetadataEngine.Plugin.PluginTable" Key="Table" Value="EntitySpaces.MetadataEngine.Plugin.PluginTable" />
+          <Item Type="System.String" Key="WcfDataContract" Value="http://tempuri.org/" />
+          <Item Type="(null)" Key="View" />
+          <Item Type="System.Boolean" Key="SerializableQueries" Value="False" />
+          <Item Type="System.String" Key="Namespace" Value="BusinessObjects" />
+          <Item Type="System.String" Key="OutputPath" Value="{fixup\generated\}" />
+          <Item Type="System.Boolean" Key="UseDnnObjectQualifier" Value="False" />
+          <Item Type="System.Boolean" Key="CompactXML" Value="False" />
+          <Item Type="System.Boolean" Key="GenerateHierarchicalModelSelectedTablesOnly" Value="False" />
         </Input>
         <esSettings>
           <Driver>SQLite</Driver>

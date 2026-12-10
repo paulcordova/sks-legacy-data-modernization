@@ -1,4 +1,4 @@
-# SKS Pilot — Legacy Data Modernization with EntitySpaces
+﻿# SKS Pilot — Legacy Data Modernization with EntitySpaces
 
 **[English](README.md) · [Español](README.es.md)**
 
@@ -56,6 +56,7 @@ That sequence is the product, not the code: generate, map, extract, prove.
 | **BSD license** | No runtime lock-in; the generated code belongs to the project |
 
 ![The legacy data model](images/07-database-model.jpg)
+
 *The data model is read as it is: the generator interprets it, it is not redesigned.*
 
 ## Why an AI agent and a skill
@@ -71,25 +72,55 @@ the tests decide whether it is right.
 ### The data layer is generated, not written
 
 ![EntitySpaces Studio generating the data layer](images/01-studio-generated-classes.jpg)
+
 *Studio generated 18 entities from the existing SQLite schema.*
 
 ![Tables selected for generation](images/02-studio-tables.jpg)
+
 *The classes come from the tables in the legacy database; there is no code-first model and no `DbContext`
 to maintain — everything is compiled and strongly typed.*
 
 ### The rule lives in a custom class
 
 ![The extracted stock rule in Visual Studio](images/04-vs-stock-logic.jpg)
+
 *The calculation and its invariants live in `Stocks.Adjustment.cs`; the generated stub is never edited.*
 
 ### The tests prove it
 
 ![Unit tests in Visual Studio](images/05-vs-unit-tests.jpg)
+
 *18 tests: unit tests with a fake store, integration tests against the real database, a rollback test and
 the regeneration check.*
 
 ```text
 Passed!  - Failed: 0, Passed: 18, Skipped: 0, Duration: 346 ms
+```
+
+### Regeneration proof
+
+Regenerating rewrites the generated classes; the custom layer must not change. This is one real
+regeneration, with the checks that prove it.
+
+![Studio before regeneration](images/08-studio-before-regeneration.jpg)
+
+*Before: the data layer and the custom layer as they are.*
+
+![Custom layer not modified](images/09-studio-regeneration-custom-not-modified.jpg)
+
+*After regenerating: the generator reports the custom classes were not modified.*
+
+![Generated classes modified](images/10-studio-regeneration-generated-modified.jpg)
+
+*The generated classes were rewritten, as expected.*
+
+![Only the generation date changed](images/11-studio-regeneration-date-only.jpg)
+
+*When the schema does not change, the only difference is the generation date.*
+
+```text
+Baseline: 55 files in SKS.Data\Custom
+Custom intact: 55 files
 ```
 
 ### The defect that started it
@@ -108,6 +139,7 @@ The second line is an interpolated string **without braces**: the `WHERE` compar
 defect — and it is exactly the kind of thing nothing catches without parity tests.
 
 ![The stock table](images/06-stock-table.jpg)
+
 *The table the rule updates: 18 tests run against it and leave it untouched.*
 
 ## Before and after
@@ -156,6 +188,7 @@ data/                where Orders.db goes (not committed: third-party sample)
 ```
 
 ![The .NET 10 solution](images/03-vs-solution.jpg)
+
 *The solution: data layer, use case, tests. The legacy application is not modified.*
 
 ## Run it
