@@ -1,27 +1,31 @@
 ﻿---
-theme: default
-title: SKS Pilot — Legacy Data Modernization with EntitySpaces
-info: |
-  Extracting one business rule from a legacy WinForms/.NET Framework application
-  and moving it to .NET 10 with EntitySpaces.
-class: text-center
-highlighter: shiki
-drawings:
-  persist: false
-transition: fade
-mdc: true
+marp: true
+theme: gaia
+paginate: false
+header: 'SKS Pilot — Legacy Data Modernization with EntitySpaces'
+footer: 'github.com/paulcordova/sks-legacy-data-modernization'
+style: |
+  section { font-size: 26px; }
+  h1, h2 { color: #2c5282; }
+  .stats { display: flex; gap: 2.5rem; justify-content: center; margin-top: 1.8rem; }
+  .stat { text-align: center; }
+  .stat b { display: block; font-size: 46px; color: #2c5282; }
+  .links { text-align: center; margin-top: 2rem; font-size: 20px; }
 ---
+
+<!-- _header: '' -->
+<!-- _footer: '' -->
 
 # SKS Pilot
 
 ## Legacy Data Modernization with EntitySpaces
 
-<p class="opacity-70">One business rule, moved from .NET Framework to .NET 10 — with evidence.</p>
+One business rule, moved from .NET Framework to .NET 10 — with evidence.
 
-<div class="pt-10 flex gap-3 justify-center text-sm">
-  <span class="px-3 py-1 rounded bg-gray-500/10">21 tests</span>
-  <span class="px-3 py-1 rounded bg-gray-500/10">55/55 custom files intact</span>
-  <span class="px-3 py-1 rounded bg-gray-500/10">0 database changes</span>
+<div class="stats">
+  <div class="stat"><b>21</b>tests</div>
+  <div class="stat"><b>55/55</b>custom files intact</div>
+  <div class="stat"><b>0</b>database changes</div>
 </div>
 
 <!--
@@ -31,31 +35,12 @@ It compiles and runs. But one write silently stopped working.
 -->
 
 ---
-layout: default
----
 
 # From compiled code to a testable rule
 
-```mermaid
-flowchart LR
-  subgraph Legacy["Legacy application"]
-    A[VB6 source] --> B[Commercial translation]
-    B --> C[WinForms / .NET Framework]
-    C --> D["Business rule inside the form<br/>(SQL + UI)"]
-  end
+![w:1100](images/pipeline.svg)
 
-  subgraph Pilot["This pilot"]
-    E["Generate data layer<br/>EntitySpaces"] --> F["Map rules<br/>AI agent + skill"]
-    F --> G["Extract to .NET 10<br/>entity + use case"]
-    G --> H["Prove it<br/>tests + regeneration"]
-  end
-
-  D -.->|"the gap"| E
-```
-
-<div class="pt-4 text-sm opacity-70">
 G1 rule map · G2 layer contract · G3 extracted class · G4 parity evidence
-</div>
 
 <!--
 Narración (EN):
@@ -65,30 +50,18 @@ prove. At four checkpoints, a person decides.
 -->
 
 ---
-layout: center
-class: text-center
----
 
 # What it proves
 
-<div class="grid grid-cols-3 gap-6 pt-6">
-  <div>
-    <div class="text-5xl font-bold">21</div>
-    <div class="opacity-70">tests</div>
-  </div>
-  <div>
-    <div class="text-5xl font-bold">55/55</div>
-    <div class="opacity-70">custom files intact</div>
-  </div>
-  <div>
-    <div class="text-5xl font-bold">0</div>
-    <div class="opacity-70">database changes</div>
-  </div>
+<div class="stats">
+  <div class="stat"><b>21</b>tests</div>
+  <div class="stat"><b>55/55</b>custom files intact</div>
+  <div class="stat"><b>0</b>database changes</div>
 </div>
 
-<div class="pt-10 text-sm">
-  <div>github.com/paulcordova/sks-legacy-data-modernization</div>
-  <div class="opacity-70">github.com/paulcordova/EntitySpaces</div>
+<div class="links">
+github.com/paulcordova/sks-legacy-data-modernization<br/>
+github.com/paulcordova/EntitySpaces
 </div>
 
 <!--

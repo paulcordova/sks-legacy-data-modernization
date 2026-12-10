@@ -1,33 +1,47 @@
 ﻿# Slides — video walkthrough
 
-Three slides for the 8-minute video, built with [Slidev](https://sli.dev). Mermaid renders natively,
-so the diagram is part of the deck and not a pre-rendered image.
+Three slides for the 8-minute video, written in **Marp** and rendered with the VS Code extensions you
+already use. One Mermaid diagram, exported to SVG with **ExportMermaid2File**.
 
-## Run
+No extra tooling is required beyond:
 
-```powershell
-cd slides
-npm install
-npm run dev        # opens http://localhost:3030
-```
+- Marp for VS Code (deck preview and PDF/PNG export)
+- ExportMermaid2File (diagram export)
+- Markdown Preview Mermaid Support (to see the diagram while editing it)
 
-## Record
+## 1. Export the diagram
 
-1. `npm run dev` and open the deck in a 16:9 browser window.
-2. Full screen, zoom 100 %.
-3. Record with OBS (1080p, 30 fps) while you move through the three slides.
-4. The narration for each slide is in the speaker notes (`<!-- ... -->` in `slides.md`).
+1. Open `diagrams/pipeline.md` in VS Code.
+2. Run **ExportMermaid2File** (Command Palette → `Export Mermaid`).
+3. Save the output as `slides/images/pipeline.svg`.
 
-## Optional export
+The deck references `images/pipeline.svg`. If you prefer PNG, export PNG and change the extension in
+`slides.md`.
 
-PDF/PNG export needs a Chromium runtime:
+## 2. Preview and export the deck
 
-```powershell
-npx playwright install chromium
-npm run export
-```
+1. Open `slides.md` in VS Code.
+2. **Marp: Toggle Preview** to check the layout.
+3. **Marp: Export Slide Deck** → PDF or PNG sequence.
 
-## Why Slidev and not Marp
+For recording, export to **PDF** and show it full screen, or use the Marp preview in a 16:9 window.
 
-Marp does not render Mermaid: diagrams must be exported to SVG first and referenced as images. Slidev
-supports fenced `mermaid` blocks directly, which keeps the source of the diagram in the same file.
+## 3. Recording
+
+- Full screen, 16:9, zoom 100 %.
+- OBS at 1080p, 30 fps.
+- Narration for each slide is in the HTML comments of `slides.md`.
+
+## Slides
+
+| # | Content |
+|---|---|
+| 1 | Title, subtitle and the three numbers (21 tests, 55/55 custom intact, 0 database changes) |
+| 2 | The pipeline diagram (legacy → generate → map → extract → prove) and the four gates |
+| 3 | Closing: the three numbers, repository and EntitySpaces links |
+
+## Why this format
+
+Marp is already part of your workflow and exports directly to PDF. Mermaid is not rendered by Marp, so
+the diagram is exported once with ExportMermaid2File and referenced as an image — the same pattern you
+used in the Agrícolas deck.
