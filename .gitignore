@@ -9,3 +9,6 @@ packages/
 data/Orders.db
 
 NuGet.local.config
+
+# Regeneration baseline (derived, per-machine)
+SKS.Regeneration/custom.sha256
