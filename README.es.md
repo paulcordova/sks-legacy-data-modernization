@@ -2,6 +2,8 @@
 
 **[English](README.md) · [Español](README.es.md)**
 
+> ▶ **Ver el recorrido de 5 minutos:** https://www.youtube.com/watch?v=ouu_MKoAbAk
+
 Demostración práctica de cómo **sacar una regla de negocio de una aplicación WinForms legacy y llevarla a .NET 10**, con pruebas que verifican que el comportamiento se conserva. Sin reescribir la aplicación y sin modificar la base de datos.
 
 La aplicación utilizada es un sistema de punto de venta e inventario, originalmente en VB6 y traducido a C#/.NET Framework con una herramienta comercial. La traducción compila y ejecuta, pero dejó dos problemas: la lógica de negocio quedó acoplada al acceso a datos, y un defecto silencioso, introducido por la propia traducción, impide que una regla funcione.

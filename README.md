@@ -2,6 +2,8 @@
 
 **[English](README.md) · [Español](README.es.md)**
 
+> ▶ **Watch the 5-minute walkthrough:** https://www.youtube.com/watch?v=ouu_MKoAbAk
+
 A practical demonstration of how to **take one business rule out of a legacy WinForms application and move
 it to .NET 10**, with tests that verify the behaviour is preserved. Without rewriting the application and
 without modifying the database.
