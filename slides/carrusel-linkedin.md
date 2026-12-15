@@ -1,4 +1,4 @@
----
+﻿---
 marp: true
 theme: default
 paginate: false
@@ -63,7 +63,7 @@ style: |
 
 <div class="card" style="border-color:#6ea8fe;">
 <div class="lbl">RESULTADO</div>
-<div class="sub" style="font-size:36px;">Nadie podía probarlas. Un defecto así vive años en producción.</div>
+<div class="sub" style="font-size:36px;">Nadie podía probarlas. Este proceso lo detecta en la primera corrida y deja la regla organizada y fácil de probar.</div>
 </div>
 
 ---
