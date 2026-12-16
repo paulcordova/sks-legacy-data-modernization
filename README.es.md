@@ -67,7 +67,7 @@ EntitySpaces cumple un rol arquitectónico concreto: generar una capa de datos t
 | Propiedad | Implicancia para un proyecto legacy |
 |---|---|
 | **Generación determinista desde la base** | El esquema legacy sigue siendo la fuente de verdad. No se renombra ni se migra nada. |
-| **Entidades tipadas en lugar de SQL suelto** | Las reglas viven junto a sus datos, en clases parciales que la regeneración no sobrescribe. |
+| **Entidades tipadas en lugar de SQL suelto** | Las reglas viven en la entidad, en clases parciales que la regeneración no sobrescribe. |
 | **Compatibilidad con estructuras legacy** | El provider trabaja con el esquema tal como está: tablas sin clave primaria, claves compuestas, vistas, triggers y procedimientos que devuelven conjuntos ad hoc. |
 | **.NET 10** | La lógica extraída corre en una plataforma vigente mientras la aplicación legacy sigue operativa. |
 | **Licencia BSD** | Sin dependencia de runtime de un proveedor; el código generado pertenece al proyecto. |

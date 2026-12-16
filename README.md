@@ -89,7 +89,7 @@ keeping custom rules separate from generated code.
 | Property | Implication for a legacy project |
 |---|---|
 | **Deterministic generation from the database** | The legacy schema remains the source of truth. Nothing is renamed, nothing is migrated. |
-| **Typed entities instead of loose SQL** | Rules live next to their data, in partial classes that regeneration does not overwrite. |
+| **Typed entities instead of loose SQL** | Rules live in the entity, in partial classes that regeneration does not overwrite. |
 | **Compatibility with legacy structures** | The provider works with the schema as it is: tables without a primary key, composite keys, views, triggers and procedures that return ad-hoc result sets. |
 | **.NET 10** | The extracted logic runs on a current platform while the legacy application stays operational. |
 | **BSD license** | No vendor runtime dependency; the generated code belongs to the project. |
