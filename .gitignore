@@ -1,4 +1,4 @@
-﻿bin/
+bin/
 obj/
 dist/
 packages/
@@ -15,6 +15,8 @@ SKS.Regeneration/custom.sha256
 
 # Slides: generated exports (regenerate locally)
 slides/slides.pdf
+slides/carrusel-linkedin.pdf
+slides/thumbnail-netstep-legacy-data-modernization.jpg
 slides/diagrams/pipeline.png
 slides/diagrams/pipeline.jpg
 slides/images/pipeline.png

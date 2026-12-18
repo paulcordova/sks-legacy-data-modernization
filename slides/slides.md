@@ -1,10 +1,10 @@
-﻿---
+---
 marp: true
 theme: gaia
 class: invert
 paginate: true
 header: 'SKS Pilot — Legacy Data Modernization with EntitySpaces'
-footer: 'Conectemos — netstep.cl — 2026'
+footer: 'Netstep.cl — 2026'
 style: |
   section { font-size: 26px; }
   .stats { display: flex; gap: 2.5rem; justify-content: center; margin-top: 1.8rem; }
@@ -35,7 +35,7 @@ It compiles and runs. But one write silently stopped working.
 
 # From compiled code to a testable rule
 
-![w:1100](images/pipeline.svg)
+![height:440px](images/pipeline.png)
 
 G1 rule map · G2 layer contract · G3 extracted class · G4 parity evidence
 
@@ -72,7 +72,7 @@ are in the repository.
 
 # Let's talk
 
-![bg left:38%](images/Paul-Cordova.png)
+![bg right height:4in width:4in](images/Paul-Cordova.png)
 
 ### How I can help
 
@@ -80,7 +80,8 @@ are in the repository.
 - Modernize business logic without a rewrite.
 - Leave a tested layer your team can own.
 
-📧 [paul.cordova@netstep.cl] | 📞 [WhatsApp: +56 9 6345 8757]
+📧 [paul.cordova@netstep.cl] |
+📞 [WhatsApp: +56 9 6345 8757]
 
 <!--
 Narración (EN):

@@ -14,6 +14,8 @@ namespace SKS.Logic.Tests
     [TestClass]
     public class ApplyStockAdjustmentTests
     {
+
+        #region "Fake store for testing"
         private sealed class FakeStockStore : IStockStore
         {
             public Stocks Stock;
@@ -74,6 +76,7 @@ namespace SKS.Logic.Tests
                 finally { InTransactionActive = false; }
             }
         }
+        #endregion
 
         private static Stocks NewStock(float price = 5f, float quantity = 10f)
         {
